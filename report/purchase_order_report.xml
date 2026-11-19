@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_purchaseorder_document_vendor_compliance" inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//div[@id='informations']/div[@t-if='o.user_id']/strong" position="replace">
+            <strong>Purchaser</strong>
+        </xpath>
+        <xpath expr="//div[@id='informations']/div[@t-if='o.user_id']/div" position="replace">
+            <div t-out="o.user_id.name"/>
+        </xpath>
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div t-if="o.origin" class="col-3 bm-2">
+                <strong>Source Document:</strong>
+                <p t-field="o.origin" class="m-0"/>
+            </div>
+            <div t-if="o.purchase_request_ref" class="col-3 bm-2">
+                <strong>PR Reference:</strong>
+                <p t-field="o.purchase_request_ref" class="m-0"/>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_purchasequotation_document_vendor_compliance" inherit_id="purchase.report_purchasequotation_document">
+        <xpath expr="//table[hasclass('table-borderless')]" position="before">
+            <div id="informations" class="row mb-4">
+                <div t-if="o.user_id" class="col">
+                    <strong>Purchaser</strong>
+                    <div t-out="o.user_id.name"/>
+                </div>
+                <div t-if="o.date_order" class="col-3 bm-2">
+                    <strong>Order Deadline:</strong>
+                    <p t-field="o.date_order" t-options="{'date_only': 'true'}" class="m-0"/>
+                </div>
+                <div t-if="o.origin" class="col">
+                    <strong>Source Document:</strong>
+                    <p t-field="o.origin" class="m-0"/>
+                </div>
+                <div t-if="o.purchase_request_ref" class="col">
+                    <strong>PR Reference:</strong>
+                    <p t-field="o.purchase_request_ref" class="m-0"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

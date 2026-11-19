@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="approval_request_form_purchase_products" model="ir.ui.view">
+        <field name="name">approval.request.form.purchase.products</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm']" position="after">
+                <button name="action_deliver_from_store" type="object" string="Deliver from Store"
+                    class="btn-primary" groups="stock.group_stock_user"
+                    invisible="not show_store_deliver_button" data-hotkey="d"/>
+                <button name="action_create_store_purchase_request" type="object" string="Create Purchase Request"
+                    class="btn-primary" invisible="not show_store_purchase_button" data-hotkey="p"/>
+            </xpath>
+            <xpath expr="//button[@name='action_get_attachment_view']" position="after">
+                <button name="action_view_store_pickings" type="object" class="oe_stat_button" icon="fa-truck"
+                    invisible="approval_type != 'store' or store_picking_count == 0">
+                    <field name="store_picking_count" widget="statinfo" string="Transfers"/>
+                </button>
+                <button name="action_view_store_purchase_requests" type="object" class="oe_stat_button" icon="fa-shopping-cart"
+                    invisible="approval_type != 'store' or store_purchase_request_count == 0">
+                    <field name="store_purchase_request_count" widget="statinfo" string="Purchase Requests"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="purchase_products_ready" invisible="1"/>
+                <field name="show_store_deliver_button" invisible="1"/>
+                <field name="show_store_purchase_button" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                    invisible="approval_type not in ('purchase', 'store') or request_status != 'new' or purchase_products_ready">
+                    Select at least one product and a quantity before submitting this request.
+                </div>
+                <div class="alert alert-success" role="alert"
+                    invisible="approval_type != 'store' or request_status != 'approved' or store_availability != 'available'">
+                    Stock is available. Deliver these products from the store.
+                </div>
+                <div class="alert alert-danger" role="alert"
+                    invisible="approval_type != 'store' or request_status != 'approved' or store_availability != 'out_of_stock'">
+                    Out of Stock. Start a purchase request for approval.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                    invisible="approval_type != 'store' or request_status != 'approved' or store_availability != 'partial'">
+                    Some products are available in the store. Deliver those, and start a purchase request for the products that are out of stock.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="store_approval_id" invisible="not store_approval_id" readonly="1"/>
+                <field name="warehouse_id" invisible="approval_type != 'store'"
+                    readonly="request_status in ('refused', 'cancel')" options="{'no_create': True}"/>
+                <field name="stock_location_id" invisible="approval_type != 'store'"
+                    readonly="request_status in ('refused', 'cancel')"/>
+                <field name="stock_location_dest_id" invisible="approval_type != 'store'"
+                    readonly="request_status in ('refused', 'cancel')"/>
+                <field name="store_availability" widget="badge" invisible="approval_type != 'store'"
+                    decoration-success="store_availability == 'available'"
+                    decoration-warning="store_availability == 'partial'"
+                    decoration-danger="store_availability == 'out_of_stock'"
+                    decoration-muted="store_availability == 'pending'"/>
+            </xpath>
+            <xpath expr="//page[@name='products']" position="attributes">
+                <attribute name="invisible">approval_type not in ('purchase', 'store') and has_product == 'no'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="approval_product_line_purchase_required" model="ir.ui.view">
+        <field name="name">approval.product.line.purchase.required</field>
+        <field name="model">approval.product.line</field>
+        <field name="inherit_id" ref="approvals.approval_product_line_view_tree"/>
+        <field name="priority">32</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="attributes">
+                <attribute name="required">parent.approval_type in ('purchase', 'store') or parent.has_product == 'required'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='quantity']" position="attributes">
+                <attribute name="required">parent.approval_type in ('purchase', 'store') or (parent.has_quantity == 'required' and parent.request_status != 'new')</attribute>
+                <attribute name="column_invisible">parent.approval_type not in ('purchase', 'store') and parent.has_quantity == 'no'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='quantity']" position="after">
+                <field name="qty_on_hand" readonly="1" column_invisible="parent.approval_type != 'store'"/>
+                <field name="qty_forecast" readonly="1" column_invisible="parent.approval_type != 'store'"/>
+                <field name="availability" widget="badge" column_invisible="parent.approval_type != 'store'"
+                    decoration-success="availability == 'available'"
+                    decoration-danger="availability == 'out_of_stock'"
+                    decoration-muted="availability == 'pending'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="approval_category_store_form" model="ir.ui.view">
+        <field name="name">approval.category.form.store.request</field>
+        <field name="model">approval.category</field>
+        <field name="inherit_id" ref="approvals.approval_category_view_form"/>
+        <field name="priority">32</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='has_product']" position="attributes">
+                <attribute name="readonly">approval_type in ('purchase', 'store')</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='has_quantity']" position="attributes">
+                <attribute name="readonly">approval_type in ('purchase', 'store')</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

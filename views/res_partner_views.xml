@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_vendor_compliance" model="ir.ui.view">
+        <field name="name">res.partner.form.vendor.compliance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="vendor_status" widget="statusbar"
+                        statusbar_visible="active,under_review,blocked"
+                        readonly="not can_edit_vendor_status"
+                        invisible="supplier_rank &lt;= 0 and not is_company"
+                        options="{'clickable': true}"/>
+                </header>
+            </xpath>
+            <xpath expr="//widget[@name='web_ribbon']" position="after">
+                <widget name="web_ribbon" title="Blocked" bg_color="text-bg-danger"
+                    invisible="vendor_status != 'blocked' or (supplier_rank &lt;= 0 and not is_company)"/>
+                <widget name="web_ribbon" title="Under Review" bg_color="text-bg-warning"
+                    invisible="vendor_status != 'under_review' or (supplier_rank &lt;= 0 and not is_company)"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <field name="supplier_rank" invisible="1"/>
+                <field name="can_edit_vendor_status" invisible="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Compliance &amp; Registration" name="vendor_compliance"
+                    invisible="supplier_rank &lt;= 0 and not is_company">
+                    <group>
+                        <group string="Trade">
+                            <field name="trade_type"/>
+                            <field name="trade_name"/>
+                            <field name="vendor_status" widget="badge"
+                                readonly="not can_edit_vendor_status"
+                                decoration-success="vendor_status == 'active'"
+                                decoration-warning="vendor_status == 'under_review'"
+                                decoration-danger="vendor_status == 'blocked'"/>
+                        </group>
+                        <group string="License">
+                            <field name="license_number"/>
+                            <field name="license_expiry_date"/>
+                            <field name="license_status" widget="badge"
+                                decoration-success="license_status == 'valid'"
+                                decoration-warning="license_status == 'expiring_soon'"
+                                decoration-danger="license_status == 'expired'"
+                                decoration-muted="license_status == 'no_license'"/>
+                        </group>
+                        <group string="Registration">
+                            <field name="registration_number"/>
+                            <field name="registration_date"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_vendor_compliance" model="ir.ui.view">
+        <field name="name">res.partner.list.vendor.compliance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="vendor_status" widget="badge" optional="show"
+                    decoration-success="vendor_status == 'active'"
+                    decoration-warning="vendor_status == 'under_review'"
+                    decoration-danger="vendor_status == 'blocked'"/>
+                <field name="license_status" widget="badge" optional="show"
+                    decoration-success="license_status == 'valid'"
+                    decoration-warning="license_status == 'expiring_soon'"
+                    decoration-danger="license_status == 'expired'"
+                    decoration-muted="license_status == 'no_license'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_kanban_vendor_compliance" model="ir.ui.view">
+        <field name="name">res.partner.kanban.vendor.compliance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.res_partner_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="supplier_rank"/>
+                <field name="vendor_status"/>
+            </xpath>
+            <xpath expr="//main" position="inside">
+                <div class="mt-1" invisible="supplier_rank &lt;= 0 and not is_company">
+                    <field name="vendor_status" widget="badge"
+                        decoration-success="vendor_status == 'active'"
+                        decoration-warning="vendor_status == 'under_review'"
+                        decoration-danger="vendor_status == 'blocked'"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
