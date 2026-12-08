@@ -8,7 +8,7 @@
             <xpath expr="//sheet" position="before">
                 <header>
                     <field name="vendor_status" widget="statusbar"
-                        statusbar_visible="active,under_review,blocked"
+                        statusbar_visible="active,under_review,expired,blocked"
                         readonly="not can_edit_vendor_status"
                         invisible="supplier_rank &lt;= 0 and not is_company"
                         options="{'clickable': true}"/>
@@ -17,6 +17,8 @@
             <xpath expr="//widget[@name='web_ribbon']" position="after">
                 <widget name="web_ribbon" title="Blocked" bg_color="text-bg-danger"
                     invisible="vendor_status != 'blocked' or (supplier_rank &lt;= 0 and not is_company)"/>
+                <widget name="web_ribbon" title="Expired" bg_color="text-bg-danger"
+                    invisible="vendor_status != 'expired' or (supplier_rank &lt;= 0 and not is_company)"/>
                 <widget name="web_ribbon" title="Under Review" bg_color="text-bg-warning"
                     invisible="vendor_status != 'under_review' or (supplier_rank &lt;= 0 and not is_company)"/>
             </xpath>
@@ -35,7 +37,7 @@
                                 readonly="not can_edit_vendor_status"
                                 decoration-success="vendor_status == 'active'"
                                 decoration-warning="vendor_status == 'under_review'"
-                                decoration-danger="vendor_status == 'blocked'"/>
+                                decoration-danger="vendor_status in ('blocked', 'expired')"/>
                         </group>
                         <group string="License">
                             <field name="license_number"/>
@@ -65,7 +67,7 @@
                 <field name="vendor_status" widget="badge" optional="show"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
-                    decoration-danger="vendor_status == 'blocked'"/>
+                    decoration-danger="vendor_status in ('blocked', 'expired')"/>
                 <field name="license_status" widget="badge" optional="show"
                     decoration-success="license_status == 'valid'"
                     decoration-warning="license_status == 'expiring_soon'"
@@ -89,7 +91,7 @@
                     <field name="vendor_status" widget="badge"
                         decoration-success="vendor_status == 'active'"
                         decoration-warning="vendor_status == 'under_review'"
-                        decoration-danger="vendor_status == 'blocked'"/>
+                        decoration-danger="vendor_status in ('blocked', 'expired')"/>
                 </div>
             </xpath>
         </field>
