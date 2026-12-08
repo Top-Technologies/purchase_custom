@@ -22,4 +22,8 @@
             <field name="active" eval="True"/>
         </record>
     </data>
+
+    <data noupdate="0">
+        <function model="res.partner" name="_sync_vendor_status_on_upgrade"/>
+    </data>
 </odoo>

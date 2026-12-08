@@ -131,6 +131,12 @@ class PurchaseOrder(models.Model):
                 vendor=partner.display_name,
             ))
         license_status = partner._license_status_for_date(partner.license_expiry_date, today, threshold)
+        if partner.vendor_status == 'expired':
+            level = 'danger'
+            messages.append(_(
+                '%(vendor)s is expired. This RFQ cannot be saved or confirmed.',
+                vendor=partner.display_name,
+            ))
         if license_status == 'expired':
             level = 'danger'
             messages.append(_(
@@ -154,6 +160,12 @@ class PurchaseOrder(models.Model):
             raise ValidationError(_(
                 'You cannot create or confirm a purchase order for a blocked vendor: %(vendors)s.',
                 vendors=', '.join(blocked.mapped('display_name')),
+            ))
+        expired = partners.filtered(lambda partner: partner.vendor_status == 'expired')
+        if expired:
+            raise ValidationError(_(
+                'You cannot create or confirm a purchase order for an expired vendor: %(vendors)s.',
+                vendors=', '.join(expired.mapped('display_name')),
             ))
 
     def _check_under_review_on_confirm(self):

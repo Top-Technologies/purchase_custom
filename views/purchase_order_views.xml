@@ -20,7 +20,7 @@
                 <field name="vendor_status" widget="badge" readonly="1"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
-                    decoration-danger="vendor_status == 'blocked'"
+                    decoration-danger="vendor_status in ('blocked', 'expired')"
                     invisible="not partner_id"/>
                 <field name="partner_license_status" widget="badge" readonly="1"
                     string="License Status"
@@ -48,7 +48,7 @@
                 <field name="vendor_status" widget="badge" optional="show"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
-                    decoration-danger="vendor_status == 'blocked'"/>
+                    decoration-danger="vendor_status in ('blocked', 'expired')"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="attributes">
                 <attribute name="string">Purchaser</attribute>
@@ -68,7 +68,7 @@
                 <field name="vendor_status" widget="badge" optional="show"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
-                    decoration-danger="vendor_status == 'blocked'"/>
+                    decoration-danger="vendor_status in ('blocked', 'expired')"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="attributes">
                 <attribute name="string">Purchaser</attribute>
@@ -88,7 +88,7 @@
                 <field name="vendor_status" widget="badge" optional="show"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
-                    decoration-danger="vendor_status == 'blocked'"/>
+                    decoration-danger="vendor_status in ('blocked', 'expired')"/>
             </xpath>
             <xpath expr="//field[@name='user_id']" position="attributes">
                 <attribute name="string">Purchaser</attribute>
