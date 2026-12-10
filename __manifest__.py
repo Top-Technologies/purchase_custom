@@ -1,6 +1,6 @@
 {
     'name': 'Purchase Custom',
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.9.0',
     'category': 'Supply Chain/Purchase',
     'summary': 'Vendor compliance, license control, and approved purchase requests',
     'description': """

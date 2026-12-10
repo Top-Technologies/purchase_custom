@@ -15,6 +15,7 @@ class PurchaseLicenseStatus(models.Model):
     active = fields.Boolean(default=True)
     vendor_status = fields.Selection(
         selection=[
+            ('inactive', 'Inactive'),
             ('active', 'Active'),
             ('under_review', 'Under Review'),
             ('expired', 'Expired'),
@@ -89,6 +90,7 @@ class PurchaseLicenseStatus(models.Model):
     @api.onchange('vendor_status')
     def _onchange_vendor_status(self):
         colors = {
+            'inactive': 'muted',
             'active': 'success',
             'under_review': 'warning',
             'expired': 'danger',

@@ -18,6 +18,7 @@
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="vendor_status" widget="badge" readonly="1"
+                    decoration-muted="vendor_status == 'inactive'"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"
@@ -48,6 +49,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="vendor_status" widget="badge" optional="show"
+                    decoration-muted="vendor_status == 'inactive'"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"/>
@@ -68,6 +70,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="vendor_status" widget="badge" optional="show"
+                    decoration-muted="vendor_status == 'inactive'"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"/>
@@ -88,6 +91,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="vendor_status" widget="badge" optional="show"
+                    decoration-muted="vendor_status == 'inactive'"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"/>

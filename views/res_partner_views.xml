@@ -9,13 +9,15 @@
                 <header>
                     <field name="can_edit_vendor_status" invisible="1"/>
                     <field name="vendor_status" widget="statusbar"
-                        statusbar_visible="active,under_review,expired,blocked"
+                        statusbar_visible="inactive,active,under_review,expired,blocked"
                         readonly="not can_edit_vendor_status"
                         invisible="supplier_rank &lt;= 0 and not is_company"
                         options="{'clickable': true}"/>
                 </header>
             </xpath>
             <xpath expr="//widget[@name='web_ribbon']" position="after">
+                <widget name="web_ribbon" title="Inactive" bg_color="text-bg-secondary"
+                    invisible="vendor_status != 'inactive' or (supplier_rank &lt;= 0 and not is_company)"/>
                 <widget name="web_ribbon" title="Active" bg_color="text-bg-success"
                     invisible="vendor_status != 'active' or (supplier_rank &lt;= 0 and not is_company)"/>
                 <widget name="web_ribbon" title="Under Review" bg_color="text-bg-warning"
@@ -37,6 +39,7 @@
                             <field name="trade_type"/>
                             <field name="trade_name"/>
                             <field name="vendor_status" widget="badge" readonly="1"
+                                decoration-muted="vendor_status == 'inactive'"
                                 decoration-success="vendor_status == 'active'"
                                 decoration-warning="vendor_status == 'under_review'"
                                 decoration-danger="vendor_status in ('blocked', 'expired')"/>
@@ -66,6 +69,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="vendor_status" widget="badge" optional="show"
+                    decoration-muted="vendor_status == 'inactive'"
                     decoration-success="vendor_status == 'active'"
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"/>
@@ -91,6 +95,7 @@
             <xpath expr="//main" position="inside">
                 <div class="mt-1" invisible="supplier_rank &lt;= 0 and not is_company">
                     <field name="vendor_status" widget="badge"
+                        decoration-muted="vendor_status == 'inactive'"
                         decoration-success="vendor_status == 'active'"
                         decoration-warning="vendor_status == 'under_review'"
                         decoration-danger="vendor_status in ('blocked', 'expired')"/>
