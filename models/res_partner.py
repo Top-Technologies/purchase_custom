@@ -14,6 +14,7 @@ class ResPartner(models.Model):
         ('service', 'Service Provider'),
     ]
     VENDOR_STATUS_SELECTION = [
+        ('inactive', 'Inactive'),
         ('active', 'Active'),
         ('under_review', 'Under Review'),
         ('expired', 'Expired'),
@@ -54,7 +55,7 @@ class ResPartner(models.Model):
     vendor_status = fields.Selection(
         selection=VENDOR_STATUS_SELECTION,
         string='Vendor Status',
-        default='active',
+        default='inactive',
         required=True,
         tracking=True,
         index=True,
@@ -68,8 +69,17 @@ class ResPartner(models.Model):
 
     @api.onchange('license_status_id')
     def _onchange_license_status_id(self):
-        if self.license_status_id:
-            self.vendor_status = self.license_status_id.vendor_status or 'active'
+        if not self.license_status_id:
+            return
+        default_status = self._default_license_status_id()
+        if (
+            not self._origin
+            and self.vendor_status == 'inactive'
+            and default_status
+            and self.license_status_id == default_status
+        ):
+            return
+        self.vendor_status = self.license_status_id.vendor_status or 'active'
 
     def _compute_can_edit_vendor_status(self):
         allowed = self._is_vendor_compliance_manager()
@@ -84,9 +94,9 @@ class ResPartner(models.Model):
             vals = dict(vals)
             if 'license_number' in vals:
                 vals['license_number'] = self._normalize_license_number(vals.get('license_number'))
-            if 'license_status_id' in vals and 'vendor_status' not in vals:
-                vals['vendor_status'] = self._vendor_status_for_license(vals['license_status_id'])
-            if vals.get('vendor_status') and vals['vendor_status'] != 'active':
+            if 'vendor_status' not in vals:
+                vals['vendor_status'] = 'inactive'
+            if vals['vendor_status'] not in ('inactive', 'active'):
                 self._check_vendor_status_access()
             if 'license_status_id' in vals:
                 chosen = vals['license_status_id']
