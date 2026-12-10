@@ -1,1 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_license_status_user,purchase.license.status.user,model_purchase_license_status,base.group_user,1,0,0,0
+access_purchase_license_status_manager,purchase.license.status.manager,model_purchase_license_status,purchase_custom.group_vendor_compliance_manager,1,1,1,1
+access_purchase_license_status_purchase_manager,purchase.license.status.purchase.manager,model_purchase_license_status,purchase.group_purchase_manager,1,1,1,1

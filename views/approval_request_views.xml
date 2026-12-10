@@ -21,13 +21,17 @@
                     invisible="approval_type != 'store' or store_purchase_request_count == 0">
                     <field name="store_purchase_request_count" widget="statinfo" string="Purchase Requests"/>
                 </button>
+                <button name="action_view_store_requests" type="object" class="oe_stat_button" icon="fa-archive"
+                    invisible="approval_type != 'request_order' or store_request_count == 0">
+                    <field name="store_request_count" widget="statinfo" string="Store Request"/>
+                </button>
             </xpath>
             <xpath expr="//sheet" position="before">
                 <field name="purchase_products_ready" invisible="1"/>
                 <field name="show_store_deliver_button" invisible="1"/>
                 <field name="show_store_purchase_button" invisible="1"/>
                 <div class="alert alert-warning" role="alert"
-                    invisible="approval_type not in ('purchase', 'store') or request_status != 'new' or purchase_products_ready">
+                    invisible="approval_type not in ('purchase', 'store', 'request_order') or request_status != 'new' or purchase_products_ready">
                     Select at least one product and a quantity before submitting this request.
                 </div>
                 <div class="alert alert-success" role="alert"
@@ -45,6 +49,7 @@
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="store_approval_id" invisible="not store_approval_id" readonly="1"/>
+                <field name="request_order_id" invisible="not request_order_id" readonly="1"/>
                 <field name="warehouse_id" invisible="approval_type != 'store'"
                     readonly="request_status in ('refused', 'cancel')" options="{'no_create': True}"/>
                 <field name="stock_location_id" invisible="approval_type != 'store'"
@@ -58,7 +63,21 @@
                     decoration-muted="store_availability == 'pending'"/>
             </xpath>
             <xpath expr="//page[@name='products']" position="attributes">
-                <attribute name="invisible">approval_type not in ('purchase', 'store') and has_product == 'no'</attribute>
+                <attribute name="invisible">approval_type not in ('purchase', 'store', 'request_order') and has_product == 'no'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="approval_request_list_create_rfq" model="ir.ui.view">
+        <field name="name">approval.request.list.create.rfq</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[1]" position="before">
+                <header>
+                    <button name="action_create_purchase_orders" type="object" string="Create RFQ"
+                        groups="purchase.group_purchase_user"/>
+                </header>
             </xpath>
         </field>
     </record>
@@ -70,11 +89,11 @@
         <field name="priority">32</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="attributes">
-                <attribute name="required">parent.approval_type in ('purchase', 'store') or parent.has_product == 'required'</attribute>
+                <attribute name="required">parent.approval_type in ('purchase', 'store', 'request_order') or parent.has_product == 'required'</attribute>
             </xpath>
             <xpath expr="//field[@name='quantity']" position="attributes">
-                <attribute name="required">parent.approval_type in ('purchase', 'store') or (parent.has_quantity == 'required' and parent.request_status != 'new')</attribute>
-                <attribute name="column_invisible">parent.approval_type not in ('purchase', 'store') and parent.has_quantity == 'no'</attribute>
+                <attribute name="required">parent.approval_type in ('purchase', 'store', 'request_order') or (parent.has_quantity == 'required' and parent.request_status != 'new')</attribute>
+                <attribute name="column_invisible">parent.approval_type not in ('purchase', 'store', 'request_order') and parent.has_quantity == 'no'</attribute>
             </xpath>
             <xpath expr="//field[@name='quantity']" position="after">
                 <field name="qty_on_hand" readonly="1" column_invisible="parent.approval_type != 'store'"/>
@@ -94,11 +113,11 @@
         <field name="priority">32</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='has_product']" position="attributes">
-                <attribute name="readonly">approval_type in ('purchase', 'store')</attribute>
+                <attribute name="readonly">approval_type in ('purchase', 'store', 'request_order')</attribute>
                 <attribute name="force_save">1</attribute>
             </xpath>
             <xpath expr="//field[@name='has_quantity']" position="attributes">
-                <attribute name="readonly">approval_type in ('purchase', 'store')</attribute>
+                <attribute name="readonly">approval_type in ('purchase', 'store', 'request_order')</attribute>
                 <attribute name="force_save">1</attribute>
             </xpath>
         </field>

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -12,11 +12,23 @@ class PurchaseOrder(models.Model):
         store=True,
         readonly=True,
     )
-    partner_license_status = fields.Selection(
-        related='partner_id.license_status',
+    partner_license_status_id = fields.Many2one(
+        related='partner_id.license_status_id',
         string='License Status',
         store=True,
         readonly=True,
+    )
+    partner_license_status_color = fields.Selection(
+        related='partner_id.license_status_color',
+        string='License Status Color',
+    )
+    purchase_request_ids = fields.Many2many(
+        'approval.request',
+        'purchase_order_purchase_request_rel',
+        'purchase_order_id',
+        'approval_request_id',
+        string='PR Reference',
+        copy=False,
     )
     purchase_request_ref = fields.Char(
         string='PR Reference',
@@ -75,7 +87,9 @@ class PurchaseOrder(models.Model):
                 partners |= self.env['res.partner'].browse(vals['partner_id'])
             prepared.append(vals)
         self._check_partners_not_blocked(partners)
-        return super().create(prepared)
+        orders = super().create(prepared)
+        orders.filtered('purchase_request_ref')._link_purchase_request_refs()
+        return orders
 
     def write(self, vals):
         if self.env.context.get('skip_vendor_pr_origin_sync'):
@@ -87,18 +101,59 @@ class PurchaseOrder(models.Model):
             self._check_partners_not_blocked(self.env['res.partner'].browse(vals['partner_id']))
         result = super().write(vals)
         if vals.get('purchase_request_ref'):
+            self._link_purchase_request_refs()
             for order in self:
                 origin = order._merge_origin(order.origin, order.purchase_request_ref)
                 if origin != (order.origin or ''):
                     order.with_context(skip_vendor_pr_origin_sync=True).write({'origin': origin})
+        elif 'purchase_request_ids' in vals:
+            for order in self:
+                ref = ', '.join(order.purchase_request_ids.mapped('name'))
+                updates = {}
+                if ref != (order.purchase_request_ref or ''):
+                    updates['purchase_request_ref'] = ref
+                origin = order._merge_origin(order.origin, ref)
+                if origin != (order.origin or ''):
+                    updates['origin'] = origin
+                if updates:
+                    order.with_context(skip_vendor_pr_origin_sync=True).write(updates)
         return result
 
     def button_confirm(self):
-        self.partner_id._recompute_license_status()
         self._check_partners_not_blocked(self.partner_id)
         self._check_under_review_on_confirm()
         self._check_expired_license_on_confirm()
         return super().button_confirm()
+
+    def _link_purchase_request_refs(self):
+        if 'approval.request' not in self.env:
+            return
+        for order in self.filtered('purchase_request_ref'):
+            requests = order._approval_requests_from_ref(order.purchase_request_ref)
+            missing = requests - order.purchase_request_ids
+            if missing:
+                order.with_context(skip_vendor_pr_origin_sync=True).write({
+                    'purchase_request_ids': [Command.link(request.id) for request in missing],
+                })
+
+    @api.model
+    def _approval_requests_from_ref(self, raw):
+        parts = []
+        for chunk in (raw or '').replace(';', ',').split(','):
+            ref = ' '.join(chunk.split())
+            if ref and ref not in parts:
+                parts.append(ref)
+        if not parts or 'approval.request' not in self.env:
+            return self.env['approval.request']
+        return self.env['approval.request'].sudo().search([('name', 'in', parts)])
+
+    @api.model
+    def _link_existing_purchase_request_refs(self):
+        orders = self.search([
+            ('purchase_request_ref', '!=', False),
+            ('purchase_request_ids', '=', False),
+        ])
+        orders._link_purchase_request_refs()
 
     def _append_purchase_request_ref(self, reference):
         reference = (reference or '').strip()

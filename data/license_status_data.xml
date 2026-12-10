@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="license_status_active" model="purchase.license.status">
+            <field name="name">Active</field>
+            <field name="code">active</field>
+            <field name="sequence">1</field>
+            <field name="vendor_status">active</field>
+            <field name="color">success</field>
+        </record>
+        <record id="license_status_not_found" model="purchase.license.status">
+            <field name="name">Not Found</field>
+            <field name="code">not_found</field>
+            <field name="sequence">2</field>
+            <field name="vendor_status">blocked</field>
+            <field name="color">danger</field>
+        </record>
+        <record id="license_status_expired" model="purchase.license.status">
+            <field name="name">Expired</field>
+            <field name="code">expired</field>
+            <field name="sequence">3</field>
+            <field name="vendor_status">expired</field>
+            <field name="color">danger</field>
+        </record>
+        <record id="license_status_cancelled" model="purchase.license.status">
+            <field name="name">Cancelled</field>
+            <field name="code">cancelled</field>
+            <field name="sequence">4</field>
+            <field name="vendor_status">blocked</field>
+            <field name="color">danger</field>
+        </record>
+        <record id="license_status_blocked" model="purchase.license.status">
+            <field name="name">Blocked</field>
+            <field name="code">blocked</field>
+            <field name="sequence">5</field>
+            <field name="vendor_status">blocked</field>
+            <field name="color">danger</field>
+        </record>
+    </data>
+</odoo>

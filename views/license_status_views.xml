@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_license_status_view_list" model="ir.ui.view">
+        <field name="name">purchase.license.status.list</field>
+        <field name="model">purchase.license.status</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="vendor_status"/>
+                <field name="color" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="purchase_license_status_view_form" model="ir.ui.view">
+        <field name="name">purchase.license.status.form</field>
+        <field name="model">purchase.license.status</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code" readonly="id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="vendor_status"/>
+                            <field name="color"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_license_status" model="ir.actions.act_window">
+        <field name="name">License Statuses</field>
+        <field name="res_model">purchase.license.status</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_vendor_compliance_root"
+        name="Vendor Compliance"
+        parent="purchase.menu_purchase_root"
+        sequence="90"
+        groups="purchase_custom.group_vendor_compliance_manager,purchase.group_purchase_manager"/>
+    <menuitem id="menu_license_status"
+        name="License Statuses"
+        parent="menu_vendor_compliance_root"
+        action="action_license_status"
+        sequence="10"
+        groups="purchase_custom.group_vendor_compliance_manager,purchase.group_purchase_manager"/>
+</odoo>

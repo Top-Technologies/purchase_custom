@@ -24,6 +24,8 @@
     </data>
 
     <data noupdate="0">
+        <function model="purchase.license.status" name="_sync_standard_status_bar"/>
         <function model="res.partner" name="_sync_vendor_status_on_upgrade"/>
+        <function model="purchase.order" name="_link_existing_purchase_request_refs"/>
     </data>
 </odoo>

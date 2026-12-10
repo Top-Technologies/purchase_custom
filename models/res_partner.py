@@ -19,12 +19,6 @@ class ResPartner(models.Model):
         ('expired', 'Expired'),
         ('blocked', 'Blocked'),
     ]
-    LICENSE_STATUS_SELECTION = [
-        ('valid', 'Valid'),
-        ('expiring_soon', 'Expiring Soon'),
-        ('expired', 'Expired'),
-        ('no_license', 'No License'),
-    ]
 
     trade_type = fields.Selection(
         selection=TRADE_TYPE_SELECTION,
@@ -45,22 +39,25 @@ class ResPartner(models.Model):
     )
     registration_number = fields.Char(string='Registration Number', tracking=True)
     registration_date = fields.Date(string='Registration Date', tracking=True)
+    license_status_id = fields.Many2one(
+        'purchase.license.status',
+        string='License Status',
+        default=lambda self: self._default_license_status_id(),
+        tracking=True,
+        index=True,
+        ondelete='restrict',
+    )
+    license_status_color = fields.Selection(
+        related='license_status_id.color',
+        string='License Status Color',
+    )
     vendor_status = fields.Selection(
         selection=VENDOR_STATUS_SELECTION,
         string='Vendor Status',
-        compute='_compute_vendor_status',
-        store=True,
-        readonly=False,
         default='active',
         required=True,
         tracking=True,
         index=True,
-    )
-    license_status = fields.Selection(
-        selection=LICENSE_STATUS_SELECTION,
-        string='License Status',
-        compute='_compute_license_status',
-        store=True,
     )
     can_edit_vendor_status = fields.Boolean(compute='_compute_can_edit_vendor_status')
 
@@ -69,66 +66,54 @@ class ResPartner(models.Model):
         'License Number must be unique per company.',
     )
 
-    @api.depends('license_expiry_date')
-    def _compute_license_status(self):
-        today = fields.Date.context_today(self)
-        threshold = self._get_license_warning_days()
-        for partner in self:
-            partner.license_status = self._license_status_for_date(
-                partner.license_expiry_date, today, threshold,
-            )
-
-    @api.depends('license_status')
-    def _compute_vendor_status(self):
-        for partner in self:
-            current = partner.vendor_status or 'active'
-            partner.vendor_status = self._vendor_status_for_license_status(
-                partner.license_status, current,
-            )
+    @api.onchange('license_status_id')
+    def _onchange_license_status_id(self):
+        if self.license_status_id:
+            self.vendor_status = self.license_status_id.vendor_status or 'active'
 
     def _compute_can_edit_vendor_status(self):
         allowed = self._is_vendor_compliance_manager()
         for partner in self:
             partner.can_edit_vendor_status = allowed
 
-    @api.onchange('license_expiry_date')
-    def _onchange_license_expiry_date_vendor_status(self):
-        today = fields.Date.context_today(self)
-        threshold = self._get_license_warning_days()
-        for partner in self:
-            license_status = self._license_status_for_date(
-                partner.license_expiry_date, today, threshold,
-            )
-            target = self._vendor_status_for_license_status(
-                license_status, partner.vendor_status,
-            )
-            if target and target != partner.vendor_status:
-                partner.vendor_status = target
-
     @api.model_create_multi
     def create(self, vals_list):
         prepared = []
+        default_status = self._default_license_status_id()
         for vals in vals_list:
             vals = dict(vals)
             if 'license_number' in vals:
                 vals['license_number'] = self._normalize_license_number(vals.get('license_number'))
+            if 'license_status_id' in vals and 'vendor_status' not in vals:
+                vals['vendor_status'] = self._vendor_status_for_license(vals['license_status_id'])
             if vals.get('vendor_status') and vals['vendor_status'] != 'active':
                 self._check_vendor_status_access()
+            if 'license_status_id' in vals:
+                chosen = vals['license_status_id']
+                chosen_id = chosen.id if isinstance(chosen, models.BaseModel) else chosen
+                if not default_status or chosen_id != default_status.id:
+                    self._check_vendor_status_access()
             prepared.append(vals)
-        partners = super().create(prepared)
-        partners.filtered('license_expiry_date')._sync_vendor_status_from_license()
-        return partners
+        return super().create(prepared)
 
     def write(self, vals):
         vals = dict(vals)
         if 'license_number' in vals:
             vals['license_number'] = self._normalize_license_number(vals.get('license_number'))
-        if 'vendor_status' in vals and any(partner.vendor_status != vals['vendor_status'] for partner in self):
+        if 'license_status_id' in vals and 'vendor_status' not in vals:
+            vals['vendor_status'] = self._vendor_status_for_license(vals['license_status_id'])
+        if (
+            'vendor_status' in vals
+            and not self.env.context.get('skip_license_status_access')
+            and any(partner.vendor_status != vals['vendor_status'] for partner in self)
+        ):
             self._check_vendor_status_access()
-        result = super().write(vals)
-        if 'license_expiry_date' in vals and not self.env.context.get('skip_vendor_status_sync'):
-            self._sync_vendor_status_from_license()
-        return result
+        if 'license_status_id' in vals and not self.env.context.get('skip_license_status_access'):
+            chosen = vals['license_status_id']
+            chosen_id = chosen.id if isinstance(chosen, models.BaseModel) else chosen
+            if any(partner.license_status_id.id != chosen_id for partner in self):
+                self._check_vendor_status_access()
+        return super().write(vals)
 
     @api.constrains('license_number', 'company_id')
     def _check_license_number_unique(self):
@@ -183,63 +168,55 @@ class ResPartner(models.Model):
         )
 
     @api.model
+    def _vendor_status_for_license(self, license_status):
+        if isinstance(license_status, models.BaseModel):
+            status = license_status
+        else:
+            status = self.env['purchase.license.status'].browse(license_status).exists()
+        return status.vendor_status or 'active'
+
+    @api.model
+    def _default_license_status_id(self):
+        return self.env.ref('purchase_custom.license_status_active', raise_if_not_found=False)
+
+    @api.model
     def _check_vendor_status_access(self):
         if self._is_vendor_compliance_manager():
             return
         raise AccessError(_(
-            'Only a Vendor Compliance Manager or a Purchase Administrator can change Vendor Status.'
+            'Only a Vendor Compliance Manager or a Purchase Administrator can change License Status.'
         ))
 
     @api.model
-    def _vendor_status_for_license_status(self, license_status, current_vendor_status):
-        if current_vendor_status == 'blocked':
-            return current_vendor_status
-        if license_status == 'expired':
-            return 'expired'
-        if license_status == 'expiring_soon':
-            return 'under_review'
-        if license_status == 'valid' and current_vendor_status in ('expired', 'under_review'):
-            return 'active'
-        if license_status == 'no_license' and current_vendor_status == 'expired':
-            return 'active'
-        return current_vendor_status
-
-    @api.model
     def _sync_vendor_status_on_upgrade(self):
-        partners = self.search([('license_expiry_date', '!=', False)])
-        partners._recompute_license_status()
-
-    def _sync_vendor_status_from_license(self):
-        today = fields.Date.context_today(self)
-        threshold = self._get_license_warning_days()
-        for partner in self.filtered('id'):
-            license_status = self._license_status_for_date(
-                partner.license_expiry_date, today, threshold,
-            )
-            target = self._vendor_status_for_license_status(
-                license_status, partner.vendor_status,
-            )
-            if target and target != partner.vendor_status:
-                partner.sudo().with_context(skip_vendor_status_sync=True).write({
-                    'vendor_status': target,
-                })
-
-    def _recompute_license_status(self):
-        partners = self.filtered('id')
-        if not partners:
+        status_by_vendor = {
+            'active': self.env.ref('purchase_custom.license_status_active', raise_if_not_found=False),
+            'under_review': self.env.ref('purchase_custom.license_status_not_found', raise_if_not_found=False),
+            'expired': self.env.ref('purchase_custom.license_status_expired', raise_if_not_found=False),
+            'blocked': self.env.ref('purchase_custom.license_status_blocked', raise_if_not_found=False),
+        }
+        active = status_by_vendor['active']
+        if not active:
             return
-        partners.invalidate_recordset(['license_status'])
-        self.env.add_to_compute(self._fields['license_status'], partners)
-        partners.flush_recordset(['license_status'])
-        partners._sync_vendor_status_from_license()
+        for vendor_status, status in status_by_vendor.items():
+            if not status:
+                continue
+            partners = self.sudo().with_context(active_test=False).search([
+                ('license_status_id', '=', False),
+                ('vendor_status', '=', vendor_status),
+            ])
+            if partners:
+                partners.with_context(skip_license_status_access=True, tracking_disable=True).write({
+                    'license_status_id': status.id,
+                })
+        remaining = self.sudo().with_context(active_test=False).search([('license_status_id', '=', False)])
+        if remaining:
+            remaining.with_context(skip_license_status_access=True, tracking_disable=True).write({
+                'license_status_id': active.id,
+            })
 
     @api.model
     def _cron_vendor_license_reminders(self):
-        vendors = self.search([
-            ('supplier_rank', '>', 0),
-            ('license_expiry_date', '!=', False),
-        ])
-        vendors._recompute_license_status()
         today = fields.Date.context_today(self)
         threshold = self._get_license_warning_days()
         due = self.search([
