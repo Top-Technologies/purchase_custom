@@ -12,5 +12,16 @@
             <field name="approval_minimum">1</field>
             <field name="description">Request products from the store. Available items are delivered internally. Out-of-stock items start a purchase approval.</field>
         </record>
+        <record id="approval_category_request_order" model="approval.category">
+            <field name="name">Request Order</field>
+            <field name="approval_type">request_order</field>
+            <field name="sequence">5</field>
+            <field name="has_product">required</field>
+            <field name="has_quantity">required</field>
+            <field name="automated_sequence" eval="True"/>
+            <field name="sequence_code">RO</field>
+            <field name="approval_minimum">1</field>
+            <field name="description">Select products and quantities. After approval, a store request is created with a link back to this request order.</field>
+        </record>
     </data>
 </odoo>

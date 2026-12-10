@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="purchase_custom.PurchaseRequestLinksField">
+        <div class="o_field_purchase_request_links">
+            <t t-foreach="requests" t-as="request" t-key="request.id">
+                <a class="o_form_uri" t-att-href="request.href"
+                    t-on-click.prevent.stop="() => this.openRequest(request.id)"
+                    t-esc="request.name"/>
+                <span t-if="!request_last">, </span>
+            </t>
+        </div>
+    </t>
+</templates>

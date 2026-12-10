@@ -22,19 +22,21 @@
                     decoration-warning="vendor_status == 'under_review'"
                     decoration-danger="vendor_status in ('blocked', 'expired')"
                     invisible="not partner_id"/>
-                <field name="partner_license_status" widget="badge" readonly="1"
+                <field name="partner_license_status_color" invisible="1"/>
+                <field name="partner_license_status_id" widget="badge" readonly="1"
                     string="License Status"
-                    decoration-success="partner_license_status == 'valid'"
-                    decoration-warning="partner_license_status == 'expiring_soon'"
-                    decoration-danger="partner_license_status == 'expired'"
-                    decoration-muted="partner_license_status == 'no_license'"
+                    decoration-success="partner_license_status_color == 'success'"
+                    decoration-warning="partner_license_status_color == 'warning'"
+                    decoration-danger="partner_license_status_color == 'danger'"
+                    decoration-muted="partner_license_status_color == 'muted'"
                     invisible="not partner_id"/>
             </xpath>
             <xpath expr="//page[@name='purchase_delivery_invoice']//field[@name='user_id']" position="attributes">
                 <attribute name="string">Purchaser</attribute>
             </xpath>
             <xpath expr="//page[@name='purchase_delivery_invoice']//field[@name='origin']" position="after">
-                <field name="purchase_request_ref" readonly="state in ('cancel', 'purchase')"/>
+                <field name="purchase_request_ids" widget="purchase_request_links" readonly="1"/>
+                <field name="purchase_request_ref" invisible="1"/>
             </xpath>
         </field>
     </record>
@@ -54,7 +56,7 @@
                 <attribute name="string">Purchaser</attribute>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
-                <field name="purchase_request_ref" optional="show"/>
+                <field name="purchase_request_ids" widget="purchase_request_links" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -74,7 +76,7 @@
                 <attribute name="string">Purchaser</attribute>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
-                <field name="purchase_request_ref" optional="show"/>
+                <field name="purchase_request_ids" widget="purchase_request_links" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -94,7 +96,7 @@
                 <attribute name="string">Purchaser</attribute>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
-                <field name="purchase_request_ref" optional="show"/>
+                <field name="purchase_request_ids" widget="purchase_request_links" optional="show"/>
             </xpath>
         </field>
     </record>
